@@ -3,7 +3,9 @@
 import Image from "next/image";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { X } from "@phosphor-icons/react";
 import { ContactButton, type ProgramChoice } from "./contact-form";
+import { setSmoothScroll } from "./smooth-scroll";
 import { Reveal, SectionHead, ease } from "./ui";
 
 const benefits = [
@@ -158,39 +160,198 @@ const programs = [
   {
     name: "CrossFit Program",
     role: "Nivel 1 · Nivel 2 · Nivel 3",
-    body: "Un programa para mejorar tu rendimiento, desarrollar tu fuerza, potenciar tus habilidades gimnásticas y aumentar tu capacidad aeróbica. Antes de empezar hacemos una encuesta inicial para saber en qué nivel arrancás.",
+    body: "Fuerza, gimnásticos y capacidad aeróbica. Con una encuesta inicial vemos en qué nivel arrancás.",
+    details:
+      "Un programa para mejorar tu rendimiento, desarrollar tu fuerza, potenciar tus habilidades gimnásticas y aumentar tu capacidad aeróbica. Antes de empezar hacemos una encuesta inicial para saber en qué nivel arrancás.",
     tags: ["Nivel 1 · bases", "Nivel 2 · rendimiento", "Nivel 3 · avanzado"],
-    price: { ars: "$40.000 ARS", uyu: "$1.600 UYU" },
+    price: { ars: "40.000", uyu: "1.600" },
     src: "/images/crossfit.jpg",
-    pos: "object-[50%_35%] max-md:object-[50%_30%]",
+    pos: "object-[50%_30%]",
     choice: "CrossFit" as ProgramChoice,
-  },
-  {
-    name: "Personalizado 1:1",
-    role: "Una planificación solo para vos",
-    body: "Un plan creado según tus objetivos, experiencia, disponibilidad y necesidades. Empezamos con una videollamada para conocernos y entender qué querés lograr: fuerza, composición corporal, rendimiento deportivo o sumar el entrenamiento a tu rutina.",
-    tags: ["Videollamada inicial", "A tu medida"],
-    price: { ars: "$65.000 ARS", uyu: "$2.400 UYU" },
-    src: "/images/coaching.jpg",
-    pos: "object-[30%_30%] max-md:object-[30%_45%]",
-    choice: "Personalizado 1:1" as ProgramChoice,
   },
   {
     name: "Home training",
     role: "Entrená desde donde estés",
-    body: "Para entrenar en casa, con o sin materiales y sin gimnasio. Trabajamos fuerza, resistencia, movilidad y condición física con entrenamientos accesibles y progresivos. Ideal para empezar, retomar o mantener una rutina activa.",
+    body: "En casa, con o sin materiales. Ideal para empezar, retomar o mantener tu rutina.",
+    details:
+      "Para entrenar en casa, con o sin materiales y sin gimnasio. Trabajamos fuerza, resistencia, movilidad y condición física con entrenamientos accesibles y progresivos. Ideal para empezar, retomar o mantener una rutina activa.",
     tags: ["Con o sin materiales", "Progresivo"],
-    price: { ars: "$40.000 ARS", uyu: "$1.600 UYU" },
+    price: { ars: "40.000", uyu: "1.600" },
     src: "/images/home.jpg",
-    pos: "object-[50%_30%] max-md:object-[50%_58%]",
+    pos: "object-[50%_45%]",
     choice: "Home training" as ProgramChoice,
+  },
+  {
+    name: "Personalizado 1:1",
+    role: "Una planificación solo para vos",
+    body: "Un plan según tus objetivos y tu tiempo. Arrancamos con una videollamada para conocernos.",
+    details:
+      "Un plan creado según tus objetivos, experiencia, disponibilidad y necesidades. Empezamos con una videollamada para conocernos y entender qué querés lograr: fuerza, composición corporal, rendimiento deportivo o sumar el entrenamiento a tu rutina.",
+    tags: ["Videollamada inicial", "A tu medida"],
+    price: { ars: "65.000", uyu: "2.400" },
+    src: "/images/personalizado.jpg",
+    pos: "object-[50%_24%]",
+    choice: "Personalizado 1:1" as ProgramChoice,
   },
 ];
 
-/** Tarjetas que se expanden al pasar el mouse (en mobile, al tocarlas). */
-export function Programs() {
-  const [active, setActive] = useState(0);
+type Program = (typeof programs)[number];
 
+function Prices({ p, size = 30 }: { p: Program; size?: number }) {
+  return (
+    <div className="grid grid-cols-2 gap-4 border-t border-ink/10 pt-5">
+      {[
+        { country: "Argentina", amount: p.price.ars, currency: "ARS" },
+        { country: "Uruguay", amount: p.price.uyu, currency: "UYU" },
+      ].map((c) => (
+        <div key={c.country}>
+          <p className="text-[11px] tracking-[0.14em] text-taupe uppercase">{c.country}</p>
+          <p className="display mt-1.5 leading-none whitespace-nowrap text-ink" style={{ fontSize: size }}>
+            ${c.amount}
+          </p>
+          <p className="mt-1 text-xs text-taupe">{c.currency} por mes</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const ctaClass =
+  "flex w-full cursor-pointer items-center justify-center rounded-full bg-clay px-5 py-3 text-sm font-medium text-white transition-[transform,background-color] duration-300 hover:bg-cream hover:text-sand active:scale-[0.98]";
+
+/**
+ * Tarjeta de un plan. Al tocarla abre un modal con el detalle completo.
+ * El modal es un <dialog> nativo (foco atrapado, Escape cierra) y reusa la animación del formulario.
+ */
+function ProgramCard({ p, n }: { p: Program; n: number }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const reduce = useReducedMotion();
+  const titleId = `plan-${n}-titulo`;
+
+  const unlock = () => {
+    // Si se cerró para abrir el formulario, la página sigue bloqueada
+    if (document.querySelector("dialog[open]")) return;
+    document.documentElement.style.overflow = "";
+    setSmoothScroll(true);
+  };
+
+  const open = () => {
+    dialog.current?.showModal();
+    document.documentElement.style.overflow = "hidden";
+    setSmoothScroll(false);
+  };
+
+  const close = () => {
+    const el = dialog.current;
+    if (!el?.open || el.classList.contains("closing")) return;
+    const finish = () => {
+      if (!el.classList.contains("closing")) return;
+      el.classList.remove("closing");
+      el.close();
+    };
+    if (reduce) return el.close();
+    el.classList.add("closing");
+    el.addEventListener("animationend", finish, { once: true });
+    setTimeout(finish, 400);
+  };
+
+  return (
+    <Reveal delay={n * 0.08} className="h-full">
+      <article
+        onClick={open}
+        className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-[24px] bg-shell ring-1 ring-ink/8 transition-shadow duration-300 hover:ring-clay/40"
+      >
+        <div className="relative aspect-[16/10] overflow-hidden bg-blush md:aspect-[4/3]">
+          <Image
+            src={p.src}
+            alt=""
+            fill
+            quality={80}
+            sizes="(min-width: 768px) 33vw, 100vw"
+            className={`object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06] motion-reduce:transition-none ${p.pos}`}
+          />
+          <span className="absolute top-4 left-4 rounded-full bg-sand/60 px-2.5 py-1 text-[11px] text-white backdrop-blur">
+            {String(n + 1).padStart(2, "0")}
+          </span>
+        </div>
+        <div className="flex flex-1 flex-col p-6">
+          <h3 className="display text-[28px] leading-[1.05] text-ink">{p.name}</h3>
+          <p className="mt-1.5 text-xs text-cream">{p.role}</p>
+          <p className="mt-4 text-sm leading-relaxed text-cocoa">{p.body}</p>
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            className="mt-4 inline-flex w-fit cursor-pointer items-center gap-1.5 text-xs text-cream underline-offset-4 hover:underline"
+          >
+            Ver detalles <span aria-hidden>+</span>
+          </button>
+          <div className="mt-auto pt-6">
+            <Prices p={p} />
+            <ContactButton program={p.choice} className={`mt-6 ${ctaClass}`}>
+              Quiero este →
+            </ContactButton>
+          </div>
+        </div>
+      </article>
+
+      <dialog
+        ref={dialog}
+        aria-labelledby={titleId}
+        data-lenis-prevent
+        onCancel={(e) => {
+          e.preventDefault();
+          close();
+        }}
+        onClose={unlock}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) close();
+        }}
+        className="contact-form m-0 mt-auto w-full max-w-none overscroll-contain bg-transparent p-0 text-ink backdrop:bg-[#05030f]/70 backdrop:backdrop-blur-sm md:m-auto md:max-w-xl"
+      >
+        <div className="flex max-h-[90svh] flex-col overflow-y-auto rounded-t-[28px] border border-ink/10 bg-shell md:rounded-[28px]">
+          <div className="relative aspect-[16/9] shrink-0 overflow-hidden bg-blush md:aspect-[5/2]">
+            <Image src={p.src} alt="" fill quality={80} sizes="(min-width: 768px) 576px, 100vw" className={`object-cover ${p.pos}`} />
+            <button
+              type="button"
+              onClick={close}
+              aria-label="Cerrar"
+              className="absolute top-3 right-3 inline-flex size-9 cursor-pointer items-center justify-center rounded-full bg-sand/70 text-white backdrop-blur transition-colors hover:bg-sand"
+            >
+              <X size={18} weight="bold" />
+            </button>
+          </div>
+          <div className="p-6 sm:p-8">
+            <h3 id={titleId} className="display text-[34px] leading-[1.05] text-ink">
+              {p.name}
+            </h3>
+            <p className="mt-1.5 text-xs text-cream">{p.role}</p>
+            <p className="mt-5 text-[15px] leading-relaxed text-cocoa">{p.details}</p>
+            <div className="mt-5 flex flex-wrap gap-2">
+              {p.tags.map((t) => (
+                <span key={t} className="rounded-full bg-blush px-3 py-1 text-xs text-ink">
+                  {t}
+                </span>
+              ))}
+            </div>
+            <div className="mt-7">
+              <Prices p={p} size={34} />
+            </div>
+            <ContactButton
+              program={p.choice}
+              onClick={() => dialog.current?.close()}
+              className={`mt-7 ${ctaClass}`}
+            >
+              Quiero este →
+            </ContactButton>
+          </div>
+        </div>
+      </dialog>
+    </Reveal>
+  );
+}
+
+/** Los tres planes lado a lado (en mobile, uno debajo del otro) para compararlos de un vistazo. */
+export function Programs() {
   return (
     <section id="programas" aria-label="Programas" className="mx-auto max-w-[1180px] px-5 pb-32 sm:pb-40">
       <SectionHead
@@ -204,99 +365,11 @@ export function Programs() {
         }
         aside="Cada persona tiene un punto de partida diferente. Elegí el programa ideal para vos."
       />
-      <Reveal className="@container mt-14 flex flex-col gap-3 md:h-[560px] md:flex-row">
-        {programs.map((p, n) => {
-          const on = n === active;
-          return (
-            <motion.article
-              key={p.name}
-              onMouseEnter={() => setActive(n)}
-              onFocus={() => setActive(n)}
-              onClick={() => setActive(n)}
-              initial={false}
-              animate={{ flexGrow: on ? 3.2 : 1 }}
-              transition={{ duration: 0.8, ease }}
-              style={{ flexBasis: 0 }}
-              className={`relative isolate cursor-pointer overflow-hidden rounded-[24px] bg-blush ${
-                on ? "min-h-[600px]" : "min-h-[120px]"
-              } md:min-h-0`}
-            >
-              <Image
-                src={p.src}
-                alt=""
-                fill
-                quality={85}
-                sizes="(min-width: 768px) 50vw, 100vw"
-                className={`-z-10 object-cover transition-transform duration-1000 ${p.pos} ${on ? "scale-100" : "scale-110"}`}
-              />
-              <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#110c26]/85 via-[#110c26]/15 to-transparent" />
-              <span className="absolute top-4 left-4 rounded-full bg-shell/25 px-2.5 py-1 text-[11px] text-white backdrop-blur">
-                {String(n + 1).padStart(2, "0")}
-              </span>
-              {/*
-                El título y la bajada quedan siempre visibles y solo cambian de tamaño.
-                La descripción se despliega debajo con ancho fijo (el de la tarjeta abierta),
-                así no se re-acomoda mientras la tarjeta cambia de ancho.
-              */}
-              <div className="absolute inset-x-0 bottom-0 p-5 text-white sm:p-6">
-                <motion.h3
-                  initial={false}
-                  animate={{ fontSize: on ? "36px" : "20px" }}
-                  transition={{ duration: 0.8, ease }}
-                  className="display leading-[1.05]"
-                >
-                  {p.name}
-                </motion.h3>
-                <p className="mt-1 text-xs text-white/75">{p.role}</p>
-                <AnimatePresence initial={false}>
-                  {on ? (
-                    <motion.div
-                      key="details"
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{
-                        height: "auto",
-                        opacity: 1,
-                        transition: {
-                          height: { duration: 0.6, delay: 0.2, ease },
-                          opacity: { duration: 0.4, delay: 0.5 },
-                        },
-                      }}
-                      exit={{
-                        height: 0,
-                        opacity: 0,
-                        transition: { opacity: { duration: 0.12 }, height: { duration: 0.5, ease } },
-                      }}
-                      className="overflow-hidden"
-                    >
-                      <div className="w-[calc(100cqw-2.5rem)] max-w-[460px] pt-3 sm:w-[calc(100cqw-3rem)] md:w-[calc((100cqw-36px)*0.516-3rem)]">
-                        <p className="text-sm leading-relaxed text-white/85">{p.body}</p>
-                        <p className="mt-4 text-[11px] tracking-[0.18em] text-white/70 uppercase">Valor mensual</p>
-                        <p className="mt-1 flex flex-wrap gap-x-5 gap-y-0.5 text-sm text-white">
-                          <span>Argentina: <strong className="font-medium">{p.price.ars}</strong></span>
-                          <span>Uruguay: <strong className="font-medium">{p.price.uyu}</strong></span>
-                        </p>
-                        <div className="mt-4 flex flex-wrap items-center gap-2">
-                          {p.tags.map((t) => (
-                            <span key={t} className="rounded-full bg-[#efebfb] px-3 py-1 text-xs text-sand">
-                              {t}
-                            </span>
-                          ))}
-                          <ContactButton
-                            program={p.choice}
-                            className="ml-1 text-xs text-white underline-offset-4 hover:underline"
-                          >
-                            Quiero este →
-                          </ContactButton>
-                        </div>
-                      </div>
-                    </motion.div>
-                  ) : null}
-                </AnimatePresence>
-              </div>
-            </motion.article>
-          );
-        })}
-      </Reveal>
+      <div className="mt-14 grid items-start gap-4 md:grid-cols-3 md:items-stretch md:gap-5">
+        {programs.map((p, n) => (
+          <ProgramCard key={p.name} p={p} n={n} />
+        ))}
+      </div>
     </section>
   );
 }
