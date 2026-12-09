@@ -1,0 +1,299 @@
+"use client";
+
+import Image from "next/image";
+import { ArrowRight, LockSimple, WhatsappLogo, X } from "@phosphor-icons/react";
+import { useReducedMotion } from "motion/react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
+import {
+  countryName,
+  currencyOf,
+  plans,
+  priceOf,
+  type Country,
+  type Plan,
+} from "@/lib/plans";
+import { whatsappLink } from "@/lib/site";
+import { setSmoothScroll } from "./smooth-scroll";
+
+/** Datos que se guardan antes de ir a pagar, para la página de gracias. */
+export const CHECKOUT_KEY = "wonder-checkout";
+export type CheckoutData = {
+  plan: string;
+  name: string;
+  email: string;
+  phone: string;
+  country: Country;
+};
+
+const field =
+  "h-12 w-full rounded-xl border border-ink/12 bg-sand px-4 text-base text-ink outline-none transition-colors placeholder:text-taupe focus:border-clay";
+
+const CheckoutContext = createContext<(planId: string) => void>(() => {});
+
+/** Abre el checkout de un plan. */
+export const useCheckout = () => useContext(CheckoutContext);
+
+// Uruguay si el navegador está en hora de Montevideo; si no, Argentina.
+const guessCountry = (): Country => {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone ===
+      "America/Montevideo"
+      ? "uy"
+      : "ar";
+  } catch {
+    return "ar";
+  }
+};
+
+/**
+ * Checkout de los planes: datos de la persona, país (define la moneda) y resumen del plan.
+ * Si el plan tiene link de Mercado Pago para ese país, va a pagar; si no, sigue por WhatsApp.
+ */
+export function CheckoutProvider({ children }: { children: ReactNode }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const reduce = useReducedMotion();
+  const [plan, setPlan] = useState<Plan>(plans[0]);
+  const [country, setCountry] = useState<Country>("ar");
+  const [form, setForm] = useState({ name: "", email: "", phone: "" });
+
+  const open = useCallback((planId: string) => {
+    setPlan(plans.find((p) => p.id === planId) ?? plans[0]);
+    setCountry(guessCountry());
+    dialog.current?.showModal();
+    document.documentElement.style.overflow = "hidden";
+    setSmoothScroll(false);
+  }, []);
+
+  const unlock = () => {
+    if (document.querySelector("dialog[open]")) return;
+    document.documentElement.style.overflow = "";
+    setSmoothScroll(true);
+  };
+
+  const close = () => {
+    const el = dialog.current;
+    if (!el?.open || el.classList.contains("closing")) return;
+    const finish = () => {
+      if (!el.classList.contains("closing")) return;
+      el.classList.remove("closing");
+      el.close();
+    };
+    if (reduce) return el.close();
+    el.classList.add("closing");
+    el.addEventListener("animationend", finish, { once: true });
+    setTimeout(finish, 400);
+  };
+
+  const price = priceOf(plan, country);
+  const currency = currencyOf[country];
+  const payLink = plan.payLinks[country];
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const data: CheckoutData = { plan: plan.id, ...form, country };
+    if (payLink) {
+      try {
+        localStorage.setItem(CHECKOUT_KEY, JSON.stringify(data));
+      } catch {}
+      window.location.href = payLink;
+      return;
+    }
+    const text = [
+      `¡Hola Lucila! Quiero contratar el plan ${plan.name} ($${price} ${currency} por mes).`,
+      "",
+      `Nombre: ${form.name}`,
+      `Mail: ${form.email}`,
+      `WhatsApp: ${form.phone}`,
+      `País: ${countryName[country]}`,
+      "",
+      "¿Cómo hago el pago?",
+    ].join("\n");
+    window.open(whatsappLink(text), "_blank", "noopener");
+  };
+
+  return (
+    <CheckoutContext.Provider value={open}>
+      {children}
+
+      <dialog
+        ref={dialog}
+        aria-labelledby="checkout-title"
+        data-lenis-prevent
+        onCancel={(e) => {
+          e.preventDefault();
+          close();
+        }}
+        onClose={unlock}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) close();
+        }}
+        className="contact-form m-0 mt-auto w-full max-w-none overscroll-contain bg-transparent p-0 text-ink backdrop:bg-[#05030f]/70 backdrop:backdrop-blur-sm md:m-auto md:max-w-3xl"
+      >
+        <div className="relative flex max-h-[92svh] flex-col overflow-y-auto rounded-t-[28px] border border-ink/10 bg-shell md:grid md:grid-cols-[1fr_0.85fr] md:overflow-hidden md:rounded-[28px]">
+          <button
+            type="button"
+            onClick={close}
+            aria-label="Cerrar"
+            className="absolute top-3 right-3 z-10 inline-flex size-9 cursor-pointer items-center justify-center rounded-full bg-sand/70 text-white backdrop-blur transition-colors hover:bg-sand"
+          >
+            <X size={18} weight="bold" />
+          </button>
+
+          {/* Resumen del plan (en mobile arriba, en desktop a la derecha) */}
+          <aside className="flex flex-col bg-blush/40 md:order-2 md:overflow-y-auto">
+            <div className="relative aspect-[16/7] shrink-0 overflow-hidden bg-blush md:aspect-[4/3]">
+              <Image
+                src={plan.src}
+                alt=""
+                fill
+                quality={75}
+                sizes="(min-width: 768px) 340px, 100vw"
+                className={`object-cover ${plan.pos}`}
+              />
+            </div>
+            <div className="flex flex-1 flex-col p-6">
+              <p className="text-[11px] tracking-[0.14em] text-taupe uppercase">
+                Tu plan
+              </p>
+              <p className="display mt-1.5 text-[26px] leading-[1.05]">
+                {plan.name}
+              </p>
+              <p className="mt-1 text-xs text-cream">{plan.role}</p>
+              <div className="mt-5 flex items-end justify-between gap-3 border-t border-ink/10 pt-4 md:mt-auto">
+                <span className="text-sm text-cocoa">Total por mes</span>
+                <span className="text-right">
+                  <span className="display text-[30px] leading-none">
+                    ${price}
+                  </span>
+                  <span className="ml-1.5 text-xs text-taupe">{currency}</span>
+                </span>
+              </div>
+            </div>
+          </aside>
+
+          {/* Datos */}
+          <form
+            onSubmit={submit}
+            className="flex flex-col p-6 sm:p-8 md:order-1 md:overflow-y-auto"
+          >
+            <h2
+              id="checkout-title"
+              className="display text-[30px] leading-[1.05]"
+            >
+              Empezá hoy
+            </h2>
+            <p className="mt-2 text-sm text-cocoa">
+              Completá tus datos para contratar el plan.
+            </p>
+
+            <fieldset className="mt-6">
+              <legend className="text-xs text-taupe">
+                ¿Desde dónde pagás?
+              </legend>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                {(["ar", "uy"] as const).map((c) => (
+                  <label
+                    key={c}
+                    className={`flex cursor-pointer items-center justify-between rounded-xl border px-4 py-3 text-sm transition-colors ${
+                      country === c
+                        ? "border-clay bg-clay/15 text-ink"
+                        : "border-ink/12 text-cocoa hover:border-ink/30"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="pais"
+                      value={c}
+                      checked={country === c}
+                      onChange={() => setCountry(c)}
+                      className="sr-only"
+                    />
+                    {countryName[c]}
+                    <span className="text-xs text-taupe">{currencyOf[c]}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            <div className="mt-4 flex flex-col gap-2.5">
+              <input
+                required
+                type="text"
+                name="nombre"
+                autoComplete="name"
+                aria-label="Nombre y apellido"
+                placeholder="Nombre y apellido"
+                value={form.name}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, name: e.target.value }))
+                }
+                className={field}
+              />
+              <input
+                required
+                type="email"
+                name="email"
+                autoComplete="email"
+                aria-label="Mail"
+                placeholder="Mail"
+                value={form.email}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, email: e.target.value }))
+                }
+                className={field}
+              />
+              <input
+                required
+                type="tel"
+                name="whatsapp"
+                autoComplete="tel"
+                aria-label="WhatsApp"
+                placeholder="WhatsApp (con código de país)"
+                value={form.phone}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, phone: e.target.value }))
+                }
+                className={field}
+              />
+            </div>
+
+            <button
+              type="submit"
+              className="mt-6 flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-clay px-5 py-3.5 text-sm font-medium text-white transition-[transform,background-color] duration-300 hover:bg-cream hover:text-sand active:scale-[0.98]"
+            >
+              {payLink ? (
+                <>
+                  Ir a pagar ${price} {currency}
+                  <ArrowRight size={16} weight="bold" />
+                </>
+              ) : (
+                <>
+                  <WhatsappLogo size={18} weight="fill" />
+                  Continuar por WhatsApp
+                </>
+              )}
+            </button>
+            <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-xs text-taupe">
+              {payLink ? (
+                <>
+                  <LockSimple size={13} weight="bold" />
+                  Pagás seguro con Mercado Pago.
+                </>
+              ) : (
+                "Le llegan tus datos a Lucila y te pasa cómo pagar."
+              )}
+            </p>
+          </form>
+        </div>
+      </dialog>
+    </CheckoutContext.Provider>
+  );
+}

@@ -4,7 +4,8 @@ import Image from "next/image";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { X } from "@phosphor-icons/react";
-import { ContactButton, type ProgramChoice } from "./contact-form";
+import { plans, type Plan } from "@/lib/plans";
+import { useCheckout } from "./checkout";
 import { setSmoothScroll } from "./smooth-scroll";
 import { Reveal, SectionHead, ease } from "./ui";
 
@@ -155,49 +156,8 @@ export function Benefits() {
   );
 }
 
-// Precios mensuales de Lucila (Argentina en ARS, Uruguay en UYU). Si cambian, se editan acá.
-const programs = [
-  {
-    name: "CrossFit Program",
-    role: "Nivel 1 · Nivel 2 · Nivel 3",
-    body: "Fuerza, gimnásticos y capacidad aeróbica. Con una encuesta inicial vemos en qué nivel arrancás.",
-    details:
-      "Un programa para mejorar tu rendimiento, desarrollar tu fuerza, potenciar tus habilidades gimnásticas y aumentar tu capacidad aeróbica. Antes de empezar hacemos una encuesta inicial para saber en qué nivel arrancás.",
-    tags: ["Nivel 1 · bases", "Nivel 2 · rendimiento", "Nivel 3 · avanzado"],
-    price: { ars: "40.000", uyu: "1.600" },
-    src: "/images/crossfit.jpg",
-    pos: "object-[50%_30%]",
-    choice: "CrossFit" as ProgramChoice,
-  },
-  {
-    name: "Home training",
-    role: "Entrená desde donde estés",
-    body: "En casa, con o sin materiales. Ideal para empezar, retomar o mantener tu rutina.",
-    details:
-      "Para entrenar en casa, con o sin materiales y sin gimnasio. Trabajamos fuerza, resistencia, movilidad y condición física con entrenamientos accesibles y progresivos. Ideal para empezar, retomar o mantener una rutina activa.",
-    tags: ["Con o sin materiales", "Progresivo"],
-    price: { ars: "40.000", uyu: "1.600" },
-    src: "/images/home.jpg",
-    pos: "object-[50%_45%]",
-    choice: "Home training" as ProgramChoice,
-  },
-  {
-    name: "Personalizado 1:1",
-    role: "Una planificación solo para vos",
-    body: "Un plan según tus objetivos y tu tiempo. Arrancamos con una videollamada para conocernos.",
-    details:
-      "Un plan creado según tus objetivos, experiencia, disponibilidad y necesidades. Empezamos con una videollamada para conocernos y entender qué querés lograr: fuerza, composición corporal, rendimiento deportivo o sumar el entrenamiento a tu rutina.",
-    tags: ["Videollamada inicial", "A tu medida"],
-    price: { ars: "65.000", uyu: "2.400" },
-    src: "/images/personalizado.jpg",
-    pos: "object-[50%_24%]",
-    choice: "Personalizado 1:1" as ProgramChoice,
-  },
-];
 
-type Program = (typeof programs)[number];
-
-function Prices({ p, size = 30 }: { p: Program; size?: number }) {
+function Prices({ p, size = 30 }: { p: Plan; size?: number }) {
   return (
     <div className="grid grid-cols-2 gap-4 border-t border-ink/10 pt-5">
       {[
@@ -223,10 +183,11 @@ const ctaClass =
  * Tarjeta de un plan. Al tocarla abre un modal con el detalle completo.
  * El modal es un <dialog> nativo (foco atrapado, Escape cierra) y reusa la animación del formulario.
  */
-function ProgramCard({ p, n }: { p: Program; n: number }) {
+function ProgramCard({ p, n }: { p: Plan; n: number }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const reduce = useReducedMotion();
   const titleId = `plan-${n}-titulo`;
+  const checkout = useCheckout();
 
   const unlock = () => {
     // Si se cerró para abrir el formulario, la página sigue bloqueada
@@ -287,9 +248,16 @@ function ProgramCard({ p, n }: { p: Program; n: number }) {
           </button>
           <div className="mt-auto pt-6">
             <Prices p={p} />
-            <ContactButton program={p.choice} className={`mt-6 ${ctaClass}`}>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                checkout(p.id);
+              }}
+              className={`mt-6 ${ctaClass}`}
+            >
               Quiero este →
-            </ContactButton>
+            </button>
           </div>
         </div>
       </article>
@@ -336,13 +304,16 @@ function ProgramCard({ p, n }: { p: Program; n: number }) {
             <div className="mt-7">
               <Prices p={p} size={34} />
             </div>
-            <ContactButton
-              program={p.choice}
-              onClick={() => dialog.current?.close()}
+            <button
+              type="button"
+              onClick={() => {
+                dialog.current?.close();
+                checkout(p.id);
+              }}
               className={`mt-7 ${ctaClass}`}
             >
               Quiero este →
-            </ContactButton>
+            </button>
           </div>
         </div>
       </dialog>
@@ -366,7 +337,7 @@ export function Programs() {
         aside="Cada persona tiene un punto de partida diferente. Elegí el programa ideal para vos."
       />
       <div className="mt-14 grid items-start gap-4 md:grid-cols-3 md:items-stretch md:gap-5">
-        {programs.map((p, n) => (
+        {plans.map((p, n) => (
           <ProgramCard key={p.name} p={p} n={n} />
         ))}
       </div>
