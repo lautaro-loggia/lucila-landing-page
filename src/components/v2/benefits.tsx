@@ -153,42 +153,37 @@ export function Benefits() {
   );
 }
 
+// Precios mensuales de Lucila (Argentina en ARS, Uruguay en UYU). Si cambian, se editan acá.
 const programs = [
   {
-    name: "CrossFit",
-    role: "En tu box · 3 niveles",
-    body: "Programación para tu box con tres niveles, para que avances desde tus primeros WODs hasta competir.",
-    tags: ["Nivel 1", "Nivel 2", "Nivel 3"],
+    name: "CrossFit Program",
+    role: "Nivel 1 · Nivel 2 · Nivel 3",
+    body: "Un programa para mejorar tu rendimiento, desarrollar tu fuerza, potenciar tus habilidades gimnásticas y aumentar tu capacidad aeróbica. Antes de empezar hacemos una encuesta inicial para saber en qué nivel arrancás.",
+    tags: ["Nivel 1 · bases", "Nivel 2 · rendimiento", "Nivel 3 · avanzado"],
+    price: { ars: "$40.000 ARS", uyu: "$1.600 UYU" },
     src: "/images/crossfit.jpg",
     pos: "object-[50%_35%] max-md:object-[50%_30%]",
     choice: "CrossFit" as ProgramChoice,
   },
   {
-    name: "Musculación",
-    role: "En el gimnasio",
-    body: "Planificación de fuerza para entrenar en el gimnasio con un objetivo claro y progresiones medidas.",
-    tags: ["Fuerza", "Hipertrofia", "Técnica"],
-    src: "/images/musculacion.jpg",
-    pos: "object-[50%_30%] max-md:object-[50%_38%]",
-    choice: "Musculación" as ProgramChoice,
+    name: "Personalizado 1:1",
+    role: "Una planificación solo para vos",
+    body: "Un plan creado según tus objetivos, experiencia, disponibilidad y necesidades. Empezamos con una videollamada para conocernos y entender qué querés lograr: fuerza, composición corporal, rendimiento deportivo o sumar el entrenamiento a tu rutina.",
+    tags: ["Videollamada inicial", "A tu medida"],
+    price: { ars: "$65.000 ARS", uyu: "$2.400 UYU" },
+    src: "/images/coaching.jpg",
+    pos: "object-[30%_30%] max-md:object-[30%_45%]",
+    choice: "Personalizado 1:1" as ProgramChoice,
   },
   {
     name: "Home training",
-    role: "Desde tu casa",
-    body: "Sesiones completas para entrenar en tu casa, adaptadas al material que tengas a mano.",
-    tags: ["Poco material", "Full body", "Movilidad"],
+    role: "Entrená desde donde estés",
+    body: "Para entrenar en casa, con o sin materiales y sin gimnasio. Trabajamos fuerza, resistencia, movilidad y condición física con entrenamientos accesibles y progresivos. Ideal para empezar, retomar o mantener una rutina activa.",
+    tags: ["Con o sin materiales", "Progresivo"],
+    price: { ars: "$40.000 ARS", uyu: "$1.600 UYU" },
     src: "/images/home.jpg",
     pos: "object-[50%_30%] max-md:object-[50%_58%]",
     choice: "Home training" as ProgramChoice,
-  },
-  {
-    name: "Presencial",
-    role: "Personalizado en Tigre",
-    body: "Si estás por la zona de Tigre, entrenamos cara a cara: técnica, corrección en el momento y un plan hecho para vos.",
-    tags: ["1 a 1", "Técnica", "Tigre"],
-    src: "/images/coaching.jpg",
-    pos: "object-[30%_30%] max-md:object-[30%_45%]",
-    choice: "Presencial en Tigre" as ProgramChoice,
   },
 ];
 
@@ -207,7 +202,7 @@ export function Programs() {
             <span className="ital">querés entrenar.</span>
           </>
         }
-        aside="Elegí un programa para ver qué incluye, dónde se entrena y cómo arrancar."
+        aside="Cada persona tiene un punto de partida diferente. Elegí el programa ideal para vos."
       />
       <Reveal className="@container mt-14 flex flex-col gap-3 md:h-[560px] md:flex-row">
         {programs.map((p, n) => {
@@ -223,7 +218,7 @@ export function Programs() {
               transition={{ duration: 0.8, ease }}
               style={{ flexBasis: 0 }}
               className={`relative isolate cursor-pointer overflow-hidden rounded-[24px] bg-blush ${
-                on ? "min-h-[460px]" : "min-h-[120px]"
+                on ? "min-h-[600px]" : "min-h-[120px]"
               } md:min-h-0`}
             >
               <Image
@@ -275,6 +270,11 @@ export function Programs() {
                     >
                       <div className="w-[calc(100cqw-2.5rem)] max-w-[460px] pt-3 sm:w-[calc(100cqw-3rem)] md:w-[calc((100cqw-36px)*0.516-3rem)]">
                         <p className="text-sm leading-relaxed text-white/85">{p.body}</p>
+                        <p className="mt-4 text-[11px] tracking-[0.18em] text-white/70 uppercase">Valor mensual</p>
+                        <p className="mt-1 flex flex-wrap gap-x-5 gap-y-0.5 text-sm text-white">
+                          <span>Argentina: <strong className="font-medium">{p.price.ars}</strong></span>
+                          <span>Uruguay: <strong className="font-medium">{p.price.uyu}</strong></span>
+                        </p>
                         <div className="mt-4 flex flex-wrap items-center gap-2">
                           {p.tags.map((t) => (
                             <span key={t} className="rounded-full bg-[#efebfb] px-3 py-1 text-xs text-sand">

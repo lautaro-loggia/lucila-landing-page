@@ -35,7 +35,7 @@ import { whatsappLink } from "@/lib/site";
 import { setSmoothScroll } from "./smooth-scroll";
 
 /** Lo que se puede elegir de entrada desde un botón (la tarjeta de un programa, el ticket del taller). */
-export type ProgramChoice = "CrossFit" | "Musculación" | "Home training" | "Presencial en Tigre" | "Taller para mi box";
+export type ProgramChoice = "CrossFit" | "Personalizado 1:1" | "Home training" | "Presencial en Tigre" | "Taller para mi box";
 
 /** Desde dónde se puede abrir el formulario: un programa puntual o solo "Online". */
 export type EntryChoice = ProgramChoice | "Online";
@@ -85,7 +85,7 @@ const programQ: Question = {
   title: "¿Qué te interesa?",
   options: [
     { value: "CrossFit", hint: "Programación para tu box", icon: Lightning },
-    { value: "Musculación", hint: "Para entrenar en el gimnasio", icon: Barbell },
+    { value: "Personalizado 1:1", hint: "Un plan hecho a tu medida", icon: Barbell },
     { value: "Home training", hint: "Desde tu casa, con lo que tengas", icon: House },
     { value: "No sé todavía", hint: "Lo charlamos y te recomiendo uno", icon: ChatCircleDots },
   ],
