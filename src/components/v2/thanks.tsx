@@ -55,7 +55,7 @@ export function Thanks() {
       </h1>
       <p className="mt-5 text-[15px] leading-relaxed text-cocoa">
         {plan ? `Contrataste ${plan.name}. ` : ""}
-        Mandale un mensaje a Lucila para coordinar el arranque de tu plan.
+        Escribime y coordinamos el arranque de tu plan.
       </p>
       <a
         href={whatsappLink(text)}
@@ -64,7 +64,7 @@ export function Thanks() {
         className="mt-8 inline-flex items-center gap-2 rounded-full bg-clay px-6 py-3.5 text-[15px] font-medium text-white transition-[background-color,transform] duration-300 hover:bg-cream hover:text-sand active:scale-[0.97]"
       >
         <WhatsappLogo size={18} weight="fill" />
-        Avisarle a Lucila
+        Escribime por WhatsApp
       </a>
       <Link
         href="/"
