@@ -77,7 +77,7 @@ export function SectionHead({
 
 /** Clases del botón principal, para usarlas también en botones que no son links. */
 export function buttonClass(variant: "dark" | "soft" = "dark", className = "") {
-  const styles = variant === "dark" ? "bg-clay text-sand hover:bg-cream" : "bg-blush text-ink hover:bg-rose";
+  const styles = variant === "dark" ? "bg-clay text-white hover:bg-[#8646ee]" : "bg-blush text-ink hover:bg-rose";
   return `group inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-[15px] font-medium transition-[background-color,transform] duration-300 active:scale-[0.97] ${styles} ${className}`;
 }
 

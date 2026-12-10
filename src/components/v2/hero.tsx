@@ -23,17 +23,17 @@ export function Hero() {
         {/* Foto a sangre que se funde con el fondo */}
         <motion.div
           style={reduce ? undefined : { y: imgY }}
-          className="absolute inset-y-0 right-0 -z-10 w-full max-md:bottom-auto max-md:h-[64%] max-md:[mask-image:linear-gradient(180deg,black_45%,rgba(0,0,0,0.55)_70%,rgba(0,0,0,0.15)_88%,transparent_100%)] md:-right-[9%] md:w-[60%] md:[mask-image:linear-gradient(90deg,transparent_0%,rgba(0,0,0,0.35)_22%,black_52%)]"
+          className="absolute inset-y-0 right-0 -z-10 w-full max-md:bottom-auto max-md:top-14 max-md:h-[62%] max-md:[mask-image:linear-gradient(180deg,transparent_0%,black_9%,black_45%,rgba(0,0,0,0.55)_70%,rgba(0,0,0,0.15)_88%,transparent_100%)] md:w-[48%] md:[mask-image:linear-gradient(90deg,transparent_0%,rgba(0,0,0,0.5)_14%,black_32%)]"
         >
           <div className="hero-img relative h-full w-full">
             <Image
-              src="/images/retrato.jpg"
-              alt="Retrato de Lucila Carro en plena competencia"
+              src="/images/medalla.jpg"
+              alt="Lucila Carro sonriendo en el podio, con la medalla de SouthFit y el disco de campeona en alto"
               fill
               priority
               quality={85}
               sizes="(min-width: 768px) 58vw, 100vw"
-              className="object-cover object-[45%_12%] md:object-[40%_22%]"
+              className="object-cover object-top brightness-90"
             />
           </div>
         </motion.div>

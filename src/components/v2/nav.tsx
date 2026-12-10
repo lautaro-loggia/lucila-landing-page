@@ -34,7 +34,7 @@ export function Nav() {
           paddingBottom: scrolled ? 10 : 18,
         }}
         transition={{ duration: 0.5, ease }}
-        className="mx-auto flex items-center justify-between rounded-full px-4 backdrop-blur-md sm:px-6"
+        className={`mx-auto flex items-center justify-between rounded-full px-4 transition-[backdrop-filter] duration-500 sm:px-6 ${scrolled ? "backdrop-blur-md" : ""}`}
       >
         <a href="#inicio" className="display text-[22px] tracking-[-0.04em]">
           Lucila Carro
@@ -49,7 +49,7 @@ export function Nav() {
           ))}
         </ul>
         <div className="flex items-center gap-2">
-          <ContactButton className="group hidden items-center gap-2 rounded-full bg-clay px-5 py-3 text-[15px] font-medium text-sand sm:inline-flex">
+          <ContactButton className="group hidden items-center gap-2 rounded-full bg-clay px-5 py-3 text-[15px] font-medium text-white sm:inline-flex">
             Empezá hoy <Arrow />
           </ContactButton>
           <button
@@ -87,7 +87,7 @@ export function Nav() {
             </ul>
             <ContactButton
               onClick={() => setOpen(false)}
-              className="mt-5 flex w-full items-center justify-between rounded-full bg-clay px-6 py-4 text-sand"
+              className="mt-5 flex w-full items-center justify-between rounded-full bg-clay px-6 py-4 text-white"
             >
               Empezá hoy <span aria-hidden>→</span>
             </ContactButton>
