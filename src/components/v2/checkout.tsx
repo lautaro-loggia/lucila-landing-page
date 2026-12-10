@@ -2,11 +2,12 @@
 
 import Image from "next/image";
 import { ArrowRight, LockSimple, WhatsappLogo, X } from "@phosphor-icons/react";
-import { useReducedMotion } from "motion/react";
+import { animate, useReducedMotion } from "motion/react";
 import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useRef,
   useState,
   type FormEvent,
@@ -21,7 +22,39 @@ import {
   type Plan,
 } from "@/lib/plans";
 import { whatsappLink } from "@/lib/site";
+import { Flag } from "./flags";
 import { setSmoothScroll } from "./smooth-scroll";
+
+/** Precio que cuenta hasta el nuevo valor cuando cambia (ej. "40.000" → "1.600"). */
+function AnimatedPrice({ value }: { value: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const prev = useRef(value);
+  const reduce = useReducedMotion();
+  // El texto lo maneja la animación: React solo pone el valor inicial.
+  const [initial] = useState(value);
+  useEffect(() => {
+    const el = ref.current;
+    const from = Number(prev.current.replace(/\./g, ""));
+    const to = Number(value.replace(/\./g, ""));
+    prev.current = value;
+    if (!el || reduce || from === to) {
+      if (el) el.textContent = value;
+      return;
+    }
+    const fmt = (n: number) => Math.round(n).toLocaleString("es-AR");
+    const c = animate(from, to, {
+      duration: 0.6,
+      ease: [0.22, 1, 0.36, 1],
+      onUpdate: (n) => (el.textContent = fmt(n)),
+    });
+    return () => c.stop();
+  }, [value, reduce]);
+  return (
+    <span ref={ref} className="tabular-nums">
+      {initial}
+    </span>
+  );
+}
 
 /** Datos que se guardan antes de ir a pagar, para la página de gracias. */
 export const CHECKOUT_KEY = "wonder-checkout";
@@ -171,9 +204,12 @@ export function CheckoutProvider({ children }: { children: ReactNode }) {
                 <span className="text-sm text-cocoa">Total por mes</span>
                 <span className="text-right">
                   <span className="display text-[30px] leading-none">
-                    ${price}
+                    $<AnimatedPrice value={price} />
                   </span>
-                  <span className="ml-1.5 text-xs text-taupe">{currency}</span>
+                  <span className="ml-1.5 inline-flex items-center gap-1 text-xs text-taupe">
+                    <Flag country={country} className="h-[10px] w-[15px]" />
+                    {currency}
+                  </span>
                 </span>
               </div>
             </div>
@@ -216,7 +252,10 @@ export function CheckoutProvider({ children }: { children: ReactNode }) {
                       onChange={() => setCountry(c)}
                       className="sr-only"
                     />
-                    {countryName[c]}
+                    <span className="flex items-center gap-2.5">
+                      <Flag country={c} />
+                      {countryName[c]}
+                    </span>
                     <span className="text-xs text-taupe">{currencyOf[c]}</span>
                   </label>
                 ))}
