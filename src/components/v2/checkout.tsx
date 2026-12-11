@@ -1,7 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowRight, LockSimple, WhatsappLogo, X } from "@phosphor-icons/react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  LockSimple,
+  WhatsappLogo,
+  X,
+} from "@phosphor-icons/react";
 import { animate, useReducedMotion } from "motion/react";
 import {
   createContext,
@@ -13,6 +19,7 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
+import { flushSync } from "react-dom";
 import {
   countryName,
   currencyOf,
@@ -87,7 +94,8 @@ const guessCountry = (): Country => {
 };
 
 /**
- * Checkout de los planes: datos de la persona, país (define la moneda) y resumen del plan.
+ * Checkout de los planes en dos pasos: primero los datos de la persona, sin mostrar el precio;
+ * después el país (define la moneda), el total y el pago.
  * Si el plan tiene link de Mercado Pago para ese país, va a pagar; si no, sigue por WhatsApp.
  */
 export function CheckoutProvider({ children }: { children: ReactNode }) {
@@ -96,10 +104,14 @@ export function CheckoutProvider({ children }: { children: ReactNode }) {
   const [plan, setPlan] = useState<Plan>(plans[0]);
   const [country, setCountry] = useState<Country>("ar");
   const [form, setForm] = useState({ name: "", email: "", phone: "" });
+  const [step, setStep] = useState<"datos" | "pago">("datos");
+  const panel = useRef<HTMLDivElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
 
   const open = useCallback((planId: string) => {
     setPlan(plans.find((p) => p.id === planId) ?? plans[0]);
     setCountry(guessCountry());
+    setStep("datos");
     dialog.current?.showModal();
     document.documentElement.style.overflow = "hidden";
     setSmoothScroll(false);
@@ -129,8 +141,15 @@ export function CheckoutProvider({ children }: { children: ReactNode }) {
   const currency = currencyOf[country];
   const payLink = plan.payLinks[country];
 
+  const goTo = (next: "datos" | "pago") => {
+    flushSync(() => setStep(next));
+    panel.current?.scrollTo({ top: 0 });
+    title.current?.focus({ preventScroll: true });
+  };
+
   const submit = (e: FormEvent) => {
     e.preventDefault();
+    if (step === "datos") return goTo("pago");
     const data: CheckoutData = { plan: plan.id, ...form, country };
     if (payLink) {
       try {
@@ -170,7 +189,10 @@ export function CheckoutProvider({ children }: { children: ReactNode }) {
         }}
         className="contact-form m-0 mt-auto w-full max-w-none overscroll-contain bg-transparent p-0 text-ink backdrop:bg-[#05030f]/70 backdrop:backdrop-blur-sm md:m-auto md:max-w-3xl"
       >
-        <div className="relative flex max-h-[92svh] flex-col overflow-y-auto rounded-t-[28px] border border-ink/10 bg-shell md:grid md:grid-cols-[1fr_0.85fr] md:overflow-hidden md:rounded-[28px]">
+        <div
+          ref={panel}
+          className="relative flex max-h-[92svh] flex-col overflow-y-auto rounded-t-[28px] border border-ink/10 bg-shell md:grid md:grid-cols-[1fr_0.85fr] md:overflow-hidden md:rounded-[28px]"
+        >
           <button
             type="button"
             onClick={close}
@@ -199,19 +221,25 @@ export function CheckoutProvider({ children }: { children: ReactNode }) {
               <p className="display mt-1.5 text-[26px] leading-[1.05]">
                 {plan.name}
               </p>
-              <p className="mt-1 text-xs text-cream">{plan.role}</p>
-              <div className="mt-5 flex items-end justify-between gap-3 border-t border-ink/10 pt-4 md:mt-auto">
-                <span className="text-sm text-cocoa">Total por mes</span>
-                <span className="text-right">
-                  <span className="display text-[30px] leading-none">
-                    $<AnimatedPrice value={price} />
+              <p
+                className={`mt-1 text-xs text-cream ${step === "pago" ? "mb-5" : ""}`}
+              >
+                {plan.role}
+              </p>
+              {step === "pago" && (
+                <div className="mt-auto flex items-end justify-between gap-3 border-t border-ink/10 pt-4">
+                  <span className="text-sm text-cocoa">Total por mes</span>
+                  <span className="text-right">
+                    <span className="display text-[30px] leading-none">
+                      $<AnimatedPrice value={price} />
+                    </span>
+                    <span className="ml-1.5 inline-flex items-center gap-1 text-xs text-taupe">
+                      <Flag country={country} className="h-[10px] w-[15px]" />
+                      {currency}
+                    </span>
                   </span>
-                  <span className="ml-1.5 inline-flex items-center gap-1 text-xs text-taupe">
-                    <Flag country={country} className="h-[10px] w-[15px]" />
-                    {currency}
-                  </span>
-                </span>
-              </div>
+                </div>
+              )}
             </div>
           </aside>
 
@@ -221,94 +249,124 @@ export function CheckoutProvider({ children }: { children: ReactNode }) {
             className="flex flex-col p-6 sm:p-8 md:order-1 md:overflow-y-auto"
           >
             <h2
+              ref={title}
+              tabIndex={-1}
               id="checkout-title"
-              className="display text-[30px] leading-[1.05]"
+              className="display text-[30px] leading-[1.05] outline-none"
             >
-              Empezá hoy
+              {step === "datos" ? "Empezá hoy" : "Último paso"}
             </h2>
             <p className="mt-2 text-sm text-cocoa">
-              Completá tus datos para contratar el plan.
+              {step === "datos"
+                ? "Completá tus datos para contratar el plan."
+                : "Elegí desde dónde pagás y confirmá."}
             </p>
 
-            <fieldset className="mt-6">
-              <legend className="text-xs text-taupe">
-                ¿Desde dónde pagás?
-              </legend>
-              <div className="mt-2 grid grid-cols-2 gap-2">
-                {(["ar", "uy"] as const).map((c) => (
-                  <label
-                    key={c}
-                    className={`flex cursor-pointer items-center justify-between rounded-xl border px-4 py-3 text-sm transition-colors ${
-                      country === c
-                        ? "border-clay bg-clay/15 text-ink"
-                        : "border-ink/12 text-cocoa hover:border-ink/30"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="pais"
-                      value={c}
-                      checked={country === c}
-                      onChange={() => setCountry(c)}
-                      className="sr-only"
-                    />
-                    <span className="flex items-center gap-2.5">
-                      <Flag country={c} />
-                      {countryName[c]}
-                    </span>
-                    <span className="text-xs text-taupe">{currencyOf[c]}</span>
-                  </label>
-                ))}
+            {step === "datos" ? (
+              <div className="mt-6 flex flex-col gap-2.5">
+                <input
+                  required
+                  type="text"
+                  name="nombre"
+                  autoComplete="name"
+                  aria-label="Nombre y apellido"
+                  placeholder="Nombre y apellido"
+                  value={form.name}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, name: e.target.value }))
+                  }
+                  className={field}
+                />
+                <input
+                  required
+                  type="email"
+                  name="email"
+                  autoComplete="email"
+                  aria-label="Mail"
+                  placeholder="Mail"
+                  value={form.email}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, email: e.target.value }))
+                  }
+                  className={field}
+                />
+                <input
+                  required
+                  type="tel"
+                  name="whatsapp"
+                  autoComplete="tel"
+                  aria-label="WhatsApp"
+                  placeholder="WhatsApp (con código de país)"
+                  value={form.phone}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, phone: e.target.value }))
+                  }
+                  className={field}
+                />
               </div>
-            </fieldset>
-
-            <div className="mt-4 flex flex-col gap-2.5">
-              <input
-                required
-                type="text"
-                name="nombre"
-                autoComplete="name"
-                aria-label="Nombre y apellido"
-                placeholder="Nombre y apellido"
-                value={form.name}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, name: e.target.value }))
-                }
-                className={field}
-              />
-              <input
-                required
-                type="email"
-                name="email"
-                autoComplete="email"
-                aria-label="Mail"
-                placeholder="Mail"
-                value={form.email}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, email: e.target.value }))
-                }
-                className={field}
-              />
-              <input
-                required
-                type="tel"
-                name="whatsapp"
-                autoComplete="tel"
-                aria-label="WhatsApp"
-                placeholder="WhatsApp (con código de país)"
-                value={form.phone}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, phone: e.target.value }))
-                }
-                className={field}
-              />
-            </div>
+            ) : (
+              <>
+                <fieldset className="mt-6">
+                  <legend className="text-xs text-taupe">
+                    ¿Desde dónde pagás?
+                  </legend>
+                  <div className="mt-2 grid grid-cols-2 gap-2">
+                    {(["ar", "uy"] as const).map((c) => (
+                      <label
+                        key={c}
+                        className={`flex cursor-pointer items-center justify-between rounded-xl border px-4 py-3 text-sm transition-colors ${
+                          country === c
+                            ? "border-clay bg-clay/15 text-ink"
+                            : "border-ink/12 text-cocoa hover:border-ink/30"
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="pais"
+                          value={c}
+                          checked={country === c}
+                          onChange={() => setCountry(c)}
+                          className="sr-only"
+                        />
+                        <span className="flex items-center gap-2.5">
+                          <Flag country={c} />
+                          {countryName[c]}
+                        </span>
+                        <span className="text-xs text-taupe">
+                          {currencyOf[c]}
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+                <div className="mt-4 flex items-start justify-between gap-4 rounded-xl border border-ink/12 px-4 py-3 text-sm">
+                  <div className="min-w-0 text-cocoa">
+                    <p className="truncate text-ink">{form.name}</p>
+                    <p className="mt-0.5 truncate">{form.email}</p>
+                    <p className="mt-0.5 truncate">{form.phone}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => goTo("datos")}
+                    className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 text-xs text-cream underline-offset-4 hover:underline"
+                  >
+                    <ArrowLeft size={13} weight="bold" />
+                    Editar
+                  </button>
+                </div>
+              </>
+            )}
 
             <button
               type="submit"
               className="mt-6 flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-clay px-5 py-3.5 text-sm font-medium text-white transition-[transform,background-color] duration-300 hover:bg-cream hover:text-sand active:scale-[0.98]"
             >
-              {payLink ? (
+              {step === "datos" ? (
+                <>
+                  Continuar
+                  <ArrowRight size={16} weight="bold" />
+                </>
+              ) : payLink ? (
                 <>
                   Ir a pagar ${price} {currency}
                   <ArrowRight size={16} weight="bold" />
@@ -320,16 +378,18 @@ export function CheckoutProvider({ children }: { children: ReactNode }) {
                 </>
               )}
             </button>
-            <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-xs text-taupe">
-              {payLink ? (
-                <>
-                  <LockSimple size={13} weight="bold" />
-                  Pagás seguro con Mercado Pago.
-                </>
-              ) : (
-                "Le llegan tus datos a Lucila y te pasa cómo pagar."
-              )}
-            </p>
+            {step === "pago" && (
+              <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-xs text-taupe">
+                {payLink ? (
+                  <>
+                    <LockSimple size={13} weight="bold" />
+                    Pagás seguro con Mercado Pago.
+                  </>
+                ) : (
+                  "Le llegan tus datos a Lucila y te pasa cómo pagar."
+                )}
+              </p>
+            )}
           </form>
         </div>
       </dialog>

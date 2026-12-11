@@ -157,25 +157,6 @@ export function Benefits() {
 }
 
 
-function Prices({ p, size = 30 }: { p: Plan; size?: number }) {
-  return (
-    <div className="grid grid-cols-2 gap-4 border-t border-ink/10 pt-5">
-      {[
-        { country: "Argentina", amount: p.price.ars, currency: "ARS" },
-        { country: "Uruguay", amount: p.price.uyu, currency: "UYU" },
-      ].map((c) => (
-        <div key={c.country}>
-          <p className="text-[11px] tracking-[0.14em] text-taupe uppercase">{c.country}</p>
-          <p className="display mt-1.5 leading-none whitespace-nowrap text-ink" style={{ fontSize: size }}>
-            ${c.amount}
-          </p>
-          <p className="mt-1 text-xs text-taupe">{c.currency} por mes</p>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 const ctaClass =
   "flex w-full cursor-pointer items-center justify-center rounded-full bg-clay px-5 py-3 text-sm font-medium text-white transition-[transform,background-color] duration-300 hover:bg-cream hover:text-sand active:scale-[0.98]";
 
@@ -247,14 +228,13 @@ function ProgramCard({ p, n }: { p: Plan; n: number }) {
             Ver detalles <span aria-hidden>+</span>
           </button>
           <div className="mt-auto pt-6">
-            <Prices p={p} />
             <button
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 checkout(p.id);
               }}
-              className={`mt-6 ${ctaClass}`}
+              className={ctaClass}
             >
               Quiero este →
             </button>
@@ -300,9 +280,6 @@ function ProgramCard({ p, n }: { p: Plan; n: number }) {
                   {t}
                 </span>
               ))}
-            </div>
-            <div className="mt-7">
-              <Prices p={p} size={34} />
             </div>
             <button
               type="button"
