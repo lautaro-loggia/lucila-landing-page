@@ -14,7 +14,8 @@ export type Plan = {
   src: string;
   pos: string;
   choice: ProgramChoice;
-  payLinks: Record<Country, string>;
+  /** Link de Mercado Pago por país. Uruguay no tiene: va por WhatsApp y paga por transferencia. */
+  payLinks: Partial<Record<Country, string>>;
 };
 
 export const currencyOf: Record<Country, "ARS" | "UYU"> = { ar: "ARS", uy: "UYU" };
@@ -35,8 +36,8 @@ export const plans: Plan[] = [
     src: "/images/crossfit.jpg",
     pos: "object-[50%_30%]",
     choice: "CrossFit",
-    // Links de pago de Mercado Pago (uno por país). Mientras estén vacíos, el checkout sigue por WhatsApp.
-    payLinks: { ar: "", uy: "" },
+    // Link de Mercado Pago Argentina. Mientras esté vacío, el checkout sigue por WhatsApp.
+    payLinks: { ar: "" },
   },
   {
     id: "home-training",
@@ -50,8 +51,8 @@ export const plans: Plan[] = [
     src: "/images/home.jpg",
     pos: "object-[50%_45%]",
     choice: "Home training",
-    // Links de pago de Mercado Pago (uno por país). Mientras estén vacíos, el checkout sigue por WhatsApp.
-    payLinks: { ar: "", uy: "" },
+    // Link de Mercado Pago Argentina. Mientras esté vacío, el checkout sigue por WhatsApp.
+    payLinks: { ar: "" },
   },
   {
     id: "personalizado",
@@ -65,8 +66,8 @@ export const plans: Plan[] = [
     src: "/images/personalizado.jpg",
     pos: "object-[50%_24%]",
     choice: "Personalizado 1:1",
-    // Links de pago de Mercado Pago (uno por país). Mientras estén vacíos, el checkout sigue por WhatsApp.
-    payLinks: { ar: "", uy: "" },
+    // Link de Mercado Pago Argentina. Mientras esté vacío, el checkout sigue por WhatsApp.
+    payLinks: { ar: "" },
   },
 
 ];

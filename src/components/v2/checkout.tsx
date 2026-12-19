@@ -107,6 +107,7 @@ export function CheckoutProvider({ children }: { children: ReactNode }) {
   const [step, setStep] = useState<"datos" | "pago">("datos");
   const panel = useRef<HTMLDivElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
+  const lastLead = useRef("");
 
   const open = useCallback((planId: string) => {
     setPlan(plans.find((p) => p.id === planId) ?? plans[0]);
@@ -149,7 +150,20 @@ export function CheckoutProvider({ children }: { children: ReactNode }) {
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (step === "datos") return goTo("pago");
+    if (step === "datos") {
+      // Avisa a Lucila aunque la persona no termine de pagar (una vez por mismos datos).
+      const lead = JSON.stringify({ plan: plan.id, ...form, country });
+      if (lead !== lastLead.current) {
+        lastLead.current = lead;
+        fetch("/api/lead", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: lead,
+          keepalive: true,
+        }).catch(() => {});
+      }
+      return goTo("pago");
+    }
     const data: CheckoutData = { plan: plan.id, ...form, country };
     if (payLink) {
       try {
@@ -166,7 +180,7 @@ export function CheckoutProvider({ children }: { children: ReactNode }) {
       `WhatsApp: ${form.phone}`,
       `País: ${countryName[country]}`,
       "",
-      "¿Cómo hago el pago?",
+      country === "uy" ? "¿Me pasás los datos para la transferencia?" : "¿Cómo hago el pago?",
     ].join("\n");
     window.open(whatsappLink(text), "_blank", "noopener");
   };
@@ -386,7 +400,9 @@ export function CheckoutProvider({ children }: { children: ReactNode }) {
                     Pagás seguro con Mercado Pago.
                   </>
                 ) : (
-                  "Le llegan tus datos a Lucila y te pasa cómo pagar."
+                  country === "uy"
+                    ? "Le llegan tus datos a Lucila y te pasa los datos para la transferencia."
+                    : "Le llegan tus datos a Lucila y te pasa cómo pagar."
                 )}
               </p>
             )}
