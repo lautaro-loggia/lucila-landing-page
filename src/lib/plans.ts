@@ -36,8 +36,8 @@ export const plans: Plan[] = [
     src: "/images/crossfit.jpg",
     pos: "object-[50%_30%]",
     choice: "CrossFit",
-    // Link de Mercado Pago Argentina. Mientras esté vacío, el checkout sigue por WhatsApp.
-    payLinks: { ar: "" },
+    // Link de pago de Mercado Pago Argentina. Si queda vacío, el checkout sigue por WhatsApp.
+    payLinks: { ar: "https://mpago.la/2Ja8meC" },
   },
   {
     id: "home-training",
@@ -51,8 +51,8 @@ export const plans: Plan[] = [
     src: "/images/home.jpg",
     pos: "object-[50%_45%]",
     choice: "Home training",
-    // Link de Mercado Pago Argentina. Mientras esté vacío, el checkout sigue por WhatsApp.
-    payLinks: { ar: "" },
+    // Link de pago de Mercado Pago Argentina. Si queda vacío, el checkout sigue por WhatsApp.
+    payLinks: { ar: "https://mpago.la/1J2U7eb" },
   },
   {
     id: "personalizado",
@@ -66,8 +66,8 @@ export const plans: Plan[] = [
     src: "/images/personalizado.jpg",
     pos: "object-[50%_24%]",
     choice: "Personalizado 1:1",
-    // Link de Mercado Pago Argentina. Mientras esté vacío, el checkout sigue por WhatsApp.
-    payLinks: { ar: "" },
+    // Link de pago de Mercado Pago Argentina. Si queda vacío, el checkout sigue por WhatsApp.
+    payLinks: { ar: "https://mpago.la/1RqGMpT" },
   },
 
 ];
