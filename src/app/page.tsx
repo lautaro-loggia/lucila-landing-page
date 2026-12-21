@@ -1,3 +1,4 @@
+import { AppSection } from "@/components/v2/app-section";
 import { Approach } from "@/components/v2/approach";
 import { Benefits, Programs } from "@/components/v2/benefits";
 import { Choice } from "@/components/v2/choice";
@@ -24,6 +25,7 @@ export default function Home() {
           <Choice />
           <Benefits />
           <Programs />
+          <AppSection />
           <Results />
           <History />
           <Gallery />

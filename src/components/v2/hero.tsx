@@ -6,6 +6,20 @@ import { useRef } from "react";
 import { ContactButton } from "./contact-form";
 import { Arrow, Button, buttonClass } from "./ui";
 
+const MOBILE_HEROES = {
+  soga: {
+    src: "/images/crossfit.jpg",
+    alt: "Lucila Carro saltando la soga en plena competencia de CrossFit",
+    pos: "object-[50%_30%]",
+  },
+  flex: {
+    src: "/images/flex.jpg",
+    alt: "Lucila Carro mostrando los brazos en una competencia de CrossFit",
+    pos: "object-[50%_32%]",
+  },
+};
+const MOBILE_HERO = MOBILE_HEROES.flex;
+
 const tags = ["CrossFit", "Musculación", "Home training", "Presencial"];
 
 export function Hero() {
@@ -23,27 +37,38 @@ export function Hero() {
         {/* Foto a sangre que se funde con el fondo */}
         <motion.div
           style={reduce ? undefined : { y: imgY }}
-          className="absolute inset-y-0 right-0 -z-10 w-full max-md:bottom-auto max-md:top-14 max-md:h-[62%] max-md:[mask-image:linear-gradient(180deg,transparent_0%,black_9%,black_45%,rgba(0,0,0,0.55)_70%,rgba(0,0,0,0.15)_88%,transparent_100%)] md:w-[48%] md:[mask-image:linear-gradient(90deg,transparent_0%,rgba(0,0,0,0.5)_14%,black_32%)]"
+          className="absolute inset-y-0 right-0 -z-10 w-full max-md:bottom-auto max-md:top-14 max-md:h-[62%] max-md:[mask-image:linear-gradient(180deg,transparent_0%,black_8%,black_72%,rgba(0,0,0,0.4)_88%,transparent_100%)] md:w-[48%] md:[mask-image:linear-gradient(90deg,transparent_0%,rgba(0,0,0,0.5)_14%,black_32%)]"
         >
           <div className="hero-img relative h-full w-full">
+            {/* Compu: la del podio */}
             <Image
               src="/images/medalla.jpg"
               alt="Lucila Carro sonriendo en el podio, con la medalla de SouthFit y el disco de campeona en alto"
               fill
               priority
               quality={85}
-              sizes="(min-width: 768px) 58vw, 100vw"
-              className="object-cover object-top brightness-90"
+              sizes="48vw"
+              className="object-cover object-top brightness-90 max-md:hidden"
+            />
+            {/* Celular: saltando la soga */}
+            <Image
+              src={MOBILE_HERO.src}
+              alt={MOBILE_HERO.alt}
+              fill
+              priority
+              quality={85}
+              sizes="100vw"
+              className={`object-cover md:hidden ${MOBILE_HERO.pos}`}
             />
           </div>
         </motion.div>
         {/* Velos: tinte violeta + fundido a la izquierda y abajo */}
-        <div aria-hidden className="absolute inset-0 -z-10 bg-[#282060]/20 mix-blend-multiply" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-[#282060]/20 mix-blend-multiply max-md:hidden" />
         <div
           aria-hidden
-          className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,var(--sand)_0%,rgba(17,12,38,0.8)_30%,rgba(17,12,38,0)_50%)] max-md:bg-[linear-gradient(0deg,var(--sand)_8%,rgba(17,12,38,0.85)_45%,rgba(17,12,38,0.1)_75%)]"
+          className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,var(--sand)_0%,rgba(17,12,38,0.8)_30%,rgba(17,12,38,0)_50%)] max-md:bg-[linear-gradient(0deg,var(--sand)_30%,rgba(17,12,38,0.7)_44%,rgba(17,12,38,0)_58%)]"
         />
-        <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-[38%] bg-gradient-to-t from-sand via-sand/70 to-transparent" />
+        <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-[38%] bg-gradient-to-t from-sand via-sand/70 to-transparent max-md:hidden" />
       </div>
 
       <motion.div
