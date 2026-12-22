@@ -3,9 +3,9 @@
 import { AndroidLogo, AppleLogo, Check } from "@phosphor-icons/react";
 import { animate, motion, useInView, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { ease } from "./ui";
+import { buttonClass, ease } from "./ui";
 
-/** Colores de Wodup (modo oscuro de wodup.fit), no los de la página. */
+/** Colores de Wodup (modo oscuro de wodup.fit): solo para el celular de ejemplo. */
 const w = {
   bg: "#0d0e10",
   surface: "#15171b",
@@ -50,15 +50,14 @@ export function AppSection() {
         initial={reduce ? false : { opacity: 0, y: 32 }}
         animate={on ? { opacity: 1, y: 0 } : undefined}
         transition={{ duration: 0.9, ease }}
-        style={{ backgroundColor: w.surface, borderColor: w.border, color: w.text }}
-        className="relative grid items-center gap-10 overflow-hidden rounded-[28px] border p-7 sm:p-10 md:grid-cols-[1.1fr_0.9fr] md:p-14"
+        className="relative grid items-center gap-10 overflow-hidden rounded-[28px] bg-shell p-7 ring-1 ring-ink/8 sm:p-10 md:grid-cols-[1.1fr_0.9fr] md:p-14"
       >
-        {/* Brillo verde de fondo */}
+        {/* Brillo violeta de fondo */}
         <motion.div
           aria-hidden
-          className="pointer-events-none absolute -right-24 -top-24 size-[420px] rounded-full blur-3xl"
-          style={{ backgroundColor: w.volt, opacity: 0 }}
-          animate={on ? { opacity: reduce ? 0.08 : [0.05, 0.12, 0.05] } : undefined}
+          className="pointer-events-none absolute -right-24 -top-24 size-[420px] rounded-full bg-clay blur-3xl"
+          style={{ opacity: 0 }}
+          animate={on ? { opacity: reduce ? 0.14 : [0.1, 0.2, 0.1] } : undefined}
           transition={{ duration: 6, repeat: reduce ? 0 : Infinity, ease: "easeInOut" }}
         />
 
@@ -68,27 +67,19 @@ export function AppSection() {
           animate={on ? "show" : undefined}
           transition={{ staggerChildren: 0.09, delayChildren: 0.15 }}
         >
-          <motion.span
-            variants={item}
-            className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[13px] font-medium"
-            style={{ backgroundColor: w.voltBg, color: w.volt }}
-          >
-            <span className="relative flex size-1.5">
-              <span className="absolute inline-flex size-full animate-ping rounded-full opacity-75 motion-reduce:hidden" style={{ backgroundColor: w.volt }} />
-              <span className="relative inline-flex size-1.5 rounded-full" style={{ backgroundColor: w.volt }} />
-            </span>
+          <motion.span variants={item} className="chip">
             La app
           </motion.span>
           <motion.h2 variants={item} className="display mt-5 text-[clamp(2.2rem,4.4vw,3.4rem)] text-balance">
-            Tu plan, <span style={{ color: w.volt }}>en el celular.</span>
+            Tu plan, <span className="ital">en el celular.</span>
           </motion.h2>
-          <motion.p variants={item} className="mt-5 max-w-[40ch] text-[15px] leading-relaxed" style={{ color: w.text2 }}>
+          <motion.p variants={item} className="mt-5 max-w-[40ch] text-[15px] leading-relaxed text-cocoa">
             Entrenás con Wodup. Cuando arrancás te paso el acceso y ahí ves todo lo que tenés que hacer.
           </motion.p>
           <ul className="mt-6 space-y-2.5 text-[15px]">
             {points.map((p) => (
               <motion.li key={p} variants={item} className="flex items-center gap-3">
-                <span aria-hidden className="grid size-5 place-items-center rounded-full" style={{ backgroundColor: w.voltBg, color: w.volt }}>
+                <span aria-hidden className="grid size-5 place-items-center rounded-full bg-clay/20 text-clay">
                   <Check size={11} weight="bold" />
                 </span>
                 {p}
@@ -102,12 +93,7 @@ export function AppSection() {
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border px-5 py-3 text-sm font-medium transition-[transform,filter] duration-300 hover:-translate-y-0.5 hover:brightness-110 active:scale-[0.97]"
-                style={
-                  i === 0
-                    ? { backgroundColor: w.volt, borderColor: w.volt, color: w.voltInk }
-                    : { backgroundColor: w.surface2, borderColor: w.border, color: w.text }
-                }
+                className={buttonClass(i === 0 ? "dark" : "soft")}
               >
                 <Icon size={18} weight="fill" />
                 {label}
@@ -157,7 +143,7 @@ function Phone({ reduce }: { reduce: boolean }) {
         animate={on && !reduce ? { y: [0, -8, 0] } : undefined}
         transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 1.4 }}
         className="rounded-[34px] border p-2.5 shadow-2xl shadow-black/50"
-        style={{ backgroundColor: "#050506", borderColor: w.border }}
+        style={{ backgroundColor: "#050506", borderColor: w.border, color: w.text }}
       >
         <motion.div
           className="rounded-[26px] p-5"

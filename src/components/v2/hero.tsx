@@ -37,7 +37,7 @@ export function Hero() {
         {/* Foto a sangre que se funde con el fondo */}
         <motion.div
           style={reduce ? undefined : { y: imgY }}
-          className="absolute inset-y-0 right-0 -z-10 w-full max-md:bottom-auto max-md:top-14 max-md:h-[62%] max-md:[mask-image:linear-gradient(180deg,transparent_0%,black_8%,black_72%,rgba(0,0,0,0.4)_88%,transparent_100%)] md:w-[48%] md:[mask-image:linear-gradient(90deg,transparent_0%,rgba(0,0,0,0.5)_14%,black_32%)]"
+          className="absolute inset-y-0 right-0 -z-10 w-full max-md:bottom-auto max-md:top-0 max-md:h-[calc(62%+3.5rem)] max-md:[mask-image:linear-gradient(180deg,black_0%,black_72%,rgba(0,0,0,0.4)_88%,transparent_100%)] md:w-[48%] md:[mask-image:linear-gradient(90deg,transparent_0%,rgba(0,0,0,0.5)_14%,black_32%)]"
         >
           <div className="hero-img relative h-full w-full">
             {/* Compu: la del podio */}
@@ -50,7 +50,7 @@ export function Hero() {
               sizes="48vw"
               className="object-cover object-top brightness-90 max-md:hidden"
             />
-            {/* Celular: saltando la soga */}
+            {/* Celular: la de los brazos */}
             <Image
               src={MOBILE_HERO.src}
               alt={MOBILE_HERO.alt}
@@ -59,6 +59,11 @@ export function Hero() {
               quality={85}
               sizes="100vw"
               className={`object-cover md:hidden ${MOBILE_HERO.pos}`}
+            />
+            {/* Celular: sombra larga y gradual arriba, para que la foto se una con la barra del navegador y se lea el menú */}
+            <div
+              aria-hidden
+              className="absolute inset-x-0 top-0 h-[42%] bg-[linear-gradient(180deg,rgba(17,12,38,0.9)_0%,rgba(17,12,38,0.74)_18%,rgba(17,12,38,0.5)_38%,rgba(17,12,38,0.26)_58%,rgba(17,12,38,0.09)_80%,rgba(17,12,38,0)_100%)] md:hidden"
             />
           </div>
         </motion.div>

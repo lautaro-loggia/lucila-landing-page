@@ -5,6 +5,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from "motion/react"
 import { useRef } from "react";
 import { site } from "@/lib/site";
 import { ContactButton } from "./contact-form";
+import { Signature } from "./signature";
 import { Arrow, Reveal, buttonClass } from "./ui";
 
 const nav = [
@@ -31,9 +32,10 @@ export function Footer() {
     <footer className="overflow-hidden px-5 pt-16">
       <Reveal blur className="mx-auto max-w-2xl text-center">
         <h2 className="display text-[clamp(2.6rem,5vw,4rem)] leading-[1.02]">
-          Entrená fuerte. <br className="sm:hidden" />
+          Entrená fuerte. <br />
           <span className="ital">Entrená bien.</span>
         </h2>
+        <Signature className="mx-auto -mt-0.5 w-[clamp(210px,24vw,300px)]" />
         <p className="mx-auto mt-6 max-w-[36ch] text-[15px] leading-relaxed text-cocoa">
           Programas de CrossFit, musculación y home training a distancia. Personalizados presenciales
           en Tigre.

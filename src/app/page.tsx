@@ -25,13 +25,13 @@ export default function Home() {
           <Choice />
           <Benefits />
           <Programs />
-          <AppSection />
           <Results />
           <History />
           <Gallery />
           <Approach />
           <Testimonials />
           <Offer />
+          <AppSection />
         </main>
         <Footer />
       </CheckoutProvider>
